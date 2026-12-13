@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
-<!-- GEO Studio standalone build 2026-12-11 13:14 --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- GEO Studio standalone build 2026-12-13 21:25 --><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GEO Studio — geometry · materials · surface profiles</title>
 <style>
 :root{--bg:#14171c;--panel:#1c2027;--panel2:#232831;--line:#2f3641;--tx:#e4e8ee;--mut:#8b95a5;--acc:#4da3ff;--warn:#f0b43c;--err:#f06464;--ok:#5cc98a;--ed:#ff9f43;--pr:#3fd0a8;--mt:#c792ea}
@@ -126,11 +126,11 @@ textarea{width:100%;min-height:54px;resize:vertical;font-family:ui-monospace,Con
 #files .f.dirty{border-color:var(--ed);color:var(--tx)}
 #toast{color:var(--acc);font-size:12px;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #work{flex:1;display:flex;min-height:0;position:relative}
-.m-geo,.m-prof,.m-mat,.m-3d{display:none!important}
-body.mod-geo .m-geo,body.mod-prof .m-prof,body.mod-mat .m-mat{display:flex!important}
+.m-geo,.m-prof,.m-mat,.m-3d,.m-med{display:none!important}
+body.mod-geo .m-geo,body.mod-prof .m-prof,body.mod-mat .m-mat,body.mod-med .m-med{display:flex!important}
 body.mod-geo .m-3d,body.mod-prof .m-3d{display:flex!important}
 #main.m-3d{display:block!important}
-body.mod-mat #side,body.mod-mat #main,body.mod-mat #info{display:none}
+body.mod-mat #side,body.mod-mat #main,body.mod-mat #info,body.mod-med #side,body.mod-med #main,body.mod-med #info{display:none}
 #info .empty{color:var(--mut);font-size:12.5px;line-height:1.55}
 #info .empty b{color:var(--tx)}
 .badge{display:inline-block;padding:0 6px;border-radius:9px;font-size:11px;background:var(--line);color:var(--tx)}
@@ -166,8 +166,29 @@ table.mt td.use{color:var(--mut);max-width:240px;overflow:hidden;text-overflow:e
 #info .lay{grid-template-columns:22px 1fr 64px auto}
 #top>*{flex:none;white-space:nowrap}
 #modules button{white-space:nowrap}
-#top #toast{flex:1 1 0;min-width:0}
-#files{margin-left:0;flex:none}
+
+/* ================================================================ module 4: MED Mesh */
+.m-med{display:none!important}
+body.mod-med .m-med{display:flex!important}
+body.mod-med #side,body.mod-med #main,body.mod-med #info{display:none}
+#medPage{display:none;flex:1;min-width:0}
+body.mod-med #medPage{display:flex}
+.med-layout{display:grid;grid-template-columns:260px 1fr;width:100%;min-height:0}
+.med-sidebar{padding:14px;border-right:1px solid var(--line);background:var(--panel);overflow:auto}
+.med-sidebar h2{margin:0 0 4px;font-size:17px}
+.med-sidebar .sub{color:var(--mut);font-size:12px;margin-bottom:12px}
+.med-sidebar .field{margin:10px 0}
+.med-sidebar .field label{display:block;color:var(--mut);font-size:11.5px;margin-bottom:5px}
+.med-sidebar input.t{width:100%;box-sizing:border-box}
+.med-main{position:relative;min-width:0;min-height:0;background:#10141b}
+#medCanvas{width:100%;height:100%;display:block;cursor:grab}
+#medCanvas:active{cursor:grabbing}
+.med-toolbar{position:absolute;left:12px;top:12px;display:flex;gap:7px}
+.med-stats{position:absolute;right:12px;top:12px;background:#171d27cc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--mut)}
+.med-legend{position:absolute;left:12px;bottom:12px;max-width:240px;background:#171d27cc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px}
+.med-legend div{display:flex;justify-content:space-between;gap:12px;margin:3px 0}
+.med-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.med-status{margin-top:10px;color:var(--mut);font-size:12px;line-height:1.5}
 
 </style>
 </head><body class="mod-geo">
@@ -179,6 +200,7 @@ table.mt td.use{color:var(--mut);max-width:240px;overflow:hidden;text-overflow:e
     <button data-m="geo" class="on" title="Edit and modify the geometry: points, lines, surfaces, volumes (.geo)"><span class="n">1</span>GEO Editor</button>
     <button data-m="mat" title="Create a new or edit the provided materiau.xml"><span class="n">2</span>Material Listing</button>
     <button data-m="prof" title="Click surfaces in 3D and give them a profile: writes famille.xml AND the Physical Surfaces of the .geo"><span class="n">3</span>Surface Profiles</button>
+    <button data-m="med" title="Convert .geo to .med and visualize the generated MED mesh"><span class="n">4</span>MED Mesh</button>
   </nav>
   <span class="grp" style="background:none;border:0;padding:0"><button class="b" id="undo" title="Ctrl+Z">↶</button><button class="b" id="redo" title="Ctrl+Y">↷</button></span>
   <span id="toast"></span>
@@ -231,7 +253,10 @@ table.mt td.use{color:var(--mut);max-width:240px;overflow:hidden;text-overflow:e
   <!-- ========================================================== module 2: Material Listing -->
   <div id="matPage" class="m-mat"></div>
 
-  <div id="drop">Drop .geo / famille.xml / materiau.xml</div>
+  <!-- ========================================================== module 4: MED conversion and visualization -->
+  <div id="medPage"></div>
+
+  <div id="drop">Drop .geo / .med / famille.xml / materiau.xml</div>
   <div class="overlay" id="welcome"><div class="card">
     <h2>GEO Studio</h2>
     <p>Three modules on one project: <b>1 GEO Editor</b> (the .geo geometry), <b>2 Material Listing</b> (materiau.xml) and <b>3 Surface Profiles</b> (famille.xml + the Physical Surfaces of the .geo). Load your files (the .geo is required for modules 1 and 3) or start a new project. Everything stays in your browser.</p>
@@ -245,6 +270,8 @@ table.mt td.use{color:var(--mut);max-width:240px;overflow:hidden;text-overflow:e
 </div>
 <input type="file" id="filesIn" multiple accept=".geo,.xml" hidden>
 <input type="file" id="matIn" accept=".xml" hidden>
+<input type="file" id="medIn" accept=".med" hidden>
+<input type="file" id="medGeoIn" accept=".geo" hidden>
 
 <!-- core (no module UI) -->
 <script>/* ---- js/example-data.js ---- */
@@ -2401,6 +2428,102 @@ function profileEditor(name,banner){
 }
 
 </script>
+<script>/* ---- js/med/med.js ---- */
+// MED mesh conversion and 3D visualisation module
+const MED_COLORS=[ '#5b8cff','#ff7fc8','#54d2c9','#ffc857','#ad8cff','#61c96f','#ff8a65','#83aef5','#db89ff','#55c2ff'];
+let medData=null, medAz=-55, medEl=32, medZoom=2.6, medPan=[0,0], medLast=null;
+
+function medDownload(name, base64){
+  const bytes=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
+  download(name,new Blob([bytes],{type:'application/octet-stream'}));
+}
+
+function medCanvasSize(){
+  const c=$('#medCanvas'); const r=c.getBoundingClientRect(); const d=devicePixelRatio||1;
+  c.width=Math.max(1,Math.round(r.width*d)); c.height=Math.max(1,Math.round(r.height*d));
+  return [c.width,c.height];
+}
+
+function medDraw(){
+  const c=$('#medCanvas'); if(!c||!medData) return;
+  const [W,H]=medCanvasSize(), ctx=c.getContext('2d'); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#10141b'; ctx.fillRect(0,0,W,H);
+  const nodes=medData.nodes.map(p=>p.slice()); if(!nodes.length)return;
+  let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+  for(const p of nodes)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k]);}
+  const center=lo.map((v,k)=>(v+hi[k])/2), span=Math.max(...hi.map((v,k)=>v-lo[k]))||1;
+  const az=medAz*Math.PI/180,el=medEl*Math.PI/180;
+  const forward=[Math.sin(az)*Math.cos(el),-Math.cos(az)*Math.cos(el),Math.sin(el)];
+  const right=[Math.cos(az),Math.sin(az),0], up=[-Math.sin(az)*Math.sin(el),Math.cos(az)*Math.sin(el),Math.cos(el)];
+  const scale=Math.min(W,H)/(span*medZoom);
+  function project(p){
+    const q=[p[0]-center[0],p[1]-center[1],p[2]-center[2]];
+    const x=q[0]*right[0]+q[1]*right[1]+q[2]*right[2]+medPan[0]*span;
+    const y=q[0]*up[0]+q[1]*up[1]+q[2]*up[2]+medPan[1]*span;
+    const z=q[0]*forward[0]+q[1]*forward[1]+q[2]*forward[2];
+    return [W/2+x*scale,H*0.52-y*scale,z];
+  }
+  const names=Object.keys(medData.families); const tris=[];
+  names.forEach((name,i)=>{const ti=medData.families[name];for(let j=0;j<ti.length;j++){const t=ti[j].map(i=>project(nodes[i]));tris.push({p:t,c:MED_COLORS[i%MED_COLORS.length],name});}});
+  tris.sort((a,b)=>((a.p[0][2]+a.p[1][2]+a.p[2][2])-(b.p[0][2]+b.p[1][2]+b.p[2][2])));
+  ctx.lineJoin='round';
+  for(const tri of tris){ctx.beginPath();ctx.moveTo(tri.p[0][0],tri.p[0][1]);ctx.lineTo(tri.p[1][0],tri.p[1][1]);ctx.lineTo(tri.p[2][0],tri.p[2][1]);ctx.closePath();ctx.fillStyle=tri.c+'cc';ctx.fill();ctx.strokeStyle='#0a0d12b0';ctx.lineWidth=.5;ctx.stroke();}
+  medDrawLegend(names);
+}
+
+function medDrawLegend(names){
+  const el=$('#medLegend'); if(!el)return;
+  el.replaceChildren(...names.map((name,i)=>h('div',{},h('span',{},h('i',{style:'background:'+MED_COLORS[i%MED_COLORS.length]}),name),h('b',{},medData.families[name].length+' tri'))));
+}
+
+async function medOpenMed(file){
+  const fd=new FormData(); fd.append('med',file,file.name);
+  medSetStatus('Reading '+file.name+'…');
+  try{
+    const r=await fetch('/api/open-med',{method:'POST',body:fd}); const d=await r.json(); if(!r.ok)throw new Error(d.error||'MED import failed'); medData=d; medRenderData(); medSetStatus('Loaded '+file.name);
+  }catch(e){medSetStatus('MED error: '+e.message+' — run med_server.py for MED support');}
+}
+
+async function medConvertGeo(file){
+  const fd=new FormData(); fd.append('geo',file,file.name); fd.append('size',$('#medSize').value||'0');
+  medSetStatus('Converting '+file.name+' with Gmsh…');
+  try{
+    const r=await fetch('/api/convert',{method:'POST',body:fd}); const d=await r.json(); if(!r.ok)throw new Error(d.error||'Conversion failed'); medData=d; medRenderData(); medSetStatus('Created '+d.medName);
+  }catch(e){medSetStatus('Conversion error: '+e.message+' — start med_server.py');}
+}
+
+function medRenderData(){
+  if(!medData)return;
+  medDraw();
+  const st=$('#medStats'); st.textContent=`${medData.nodeCount} nodes · ${medData.triangleCount} triangles · ${medData.volumeCount} volume elements`;
+  $('#medDownload').disabled=!medData.medBase64;
+}
+
+function medSetStatus(s){const el=$('#medStatus');if(el)el.textContent=s;}
+
+function renderMedPage(){
+  const root=$('#medPage');
+  root.innerHTML=`<div class="med-layout"><aside class="med-sidebar"><h2>MED Mesh</h2><div class="sub">GEO → Gmsh 3D mesh → MED</div>
+    <div class="field"><label>Characteristic length (0 = Gmsh default)</label><input class="t" id="medSize" type="number" min="0" step="0.1" value="10"></div>
+    <div class="acts"><button class="b pri" id="medConvert">Convert .geo</button><button class="b" id="medOpen">Open .med</button></div>
+    <div class="field"><button class="b" id="medDownload" disabled>Download .med</button></div>
+    <div class="med-status" id="medStatus">Choose a .geo file to convert, or open an existing .med file. Conversion requires the local Cortana MED server.</div>
+  </aside><main class="med-main"><canvas id="medCanvas"></canvas><div class="med-toolbar"><button class="b" id="medIso">Fit</button><button class="b" id="medTop">Top</button></div><div class="med-stats" id="medStats">No mesh loaded</div><div class="med-legend" id="medLegend"></div></main></div>`;
+  $('#medConvert').onclick=()=>$('#medGeoIn').click(); $('#medOpen').onclick=()=>$('#medIn').click();
+  $('#medDownload').onclick=()=>medData&&medData.medBase64&&medDownload(medData.medName||'model.med',medData.medBase64);
+  $('#medIso').onclick=()=>{medAz=-55;medEl=32;medZoom=2.6;medPan=[0,0];medDraw();};
+  $('#medTop').onclick=()=>{medAz=0;medEl=89;medDraw();};
+  const c=$('#medCanvas');
+  c.onpointerdown=e=>{medLast=[e.offsetX,e.offsetY];c.setPointerCapture(e.pointerId);};
+  c.onpointermove=e=>{if(!medLast)return;medAz-= (e.offsetX-medLast[0])*.45;medEl=Math.max(-89,Math.min(89,medEl+(e.offsetY-medLast[1])*.45));medLast=[e.offsetX,e.offsetY];medDraw();};
+  c.onpointerup=()=>{medLast=null;}; c.onpointercancel=()=>{medLast=null;};
+  c.onwheel=e=>{e.preventDefault();medZoom*=e.deltaY>0?1.1:.9;medZoom=Math.max(.5,Math.min(12,medZoom));medDraw();};
+  medData&&medRenderData();
+}
+
+window.medModuleReady=renderMedPage;
+
+</script>
 <!-- shell: module switching, loading, export, wiring -->
 <script>/* ---- js/app.js ---- */
 // ================================================================ shell: module switching, refresh, checks, loading, export, wiring
@@ -2477,7 +2600,9 @@ function updateSlots(){
 }
 async function loadFiles(files){
   const shown=$('#welcome').style.display!=='none', got=[];
-  for(const f of files){ const t=(await f.text()).replace(/\r/g,'');
+  for(const f of files){
+    if(/\.med$/i.test(f.name)){ setModule('med'); medOpenMed(f); continue; }
+    const t=(await f.text()).replace(/\r/g,'');
     if(/\.geo$/i.test(f.name)) got.push({k:'geo',t,n:f.name}); else if(/<materiaux/.test(t)) got.push({k:'mat',t,n:f.name}); else if(/<familles/.test(t)) got.push({k:'fam',t,n:f.name});
     else alert(f.name+': not recognised (expected .geo, famille.xml or materiau.xml)'); }
   if(!got.length) return;
@@ -2601,6 +2726,7 @@ function updateUndoBtns(){ $('#undo').disabled=!S.undo.length; $('#redo').disabl
 
 // ---------------------------------------------------------------- sidebar + inspector dispatch
 function renderSide(){
+  if(S.module==='med'){ renderMedPage(); return; }
   if(S.module==='mat'){ renderMatPage(); return; }
   if(!M) return;
   const geo=edit(), tabs=geo?GEO_TABS:PROF_TABS, scope=geo?'geo':'prof'; if(!tabs.some(t=>t[0]===S.tab)) S.tab=tabs[0][0];
@@ -2615,17 +2741,17 @@ function renderSide(){
   const nProf=D.geo.groups.length, un=[...M.surfaces.values()].filter(s=>!s.empty&&!s.groups.length).length;
   $('#stats').textContent=geo?`${M.surfaces.size} surf · ${D.geo.L.size} lines · ${D.geo.P.size} pts`:`${nProf} profiles · ${un} surf. without`;
 }
-function renderInspector(){ if(!M||S.module==='mat') return; if(edit()) geoInspector(); else profInspector(); }
+function renderInspector(){ if(S.module==='med'||!M||S.module==='mat') return; if(edit()) geoInspector(); else profInspector(); }
 
 // ---------------------------------------------------------------- module switch
 function setModule(m){
   if(S.module!==m) S.tabOf[S.module]=S.tab;
   S.module=m; S.tab=S.tabOf[m]||S.tab;
-  document.body.classList.remove('mod-geo','mod-mat','mod-prof'); document.body.classList.add('mod-'+m);
+  document.body.classList.remove('mod-geo','mod-mat','mod-prof','mod-med'); document.body.classList.add('mod-'+m);
   for(const b of document.querySelectorAll('#modules button')) b.classList.toggle('on',b.dataset.m===m);
   S.tool=null; S.toolA=null; S.hoverPoint=S.hoverLine=null; S.propNew=false; S.checkSet=null;
   if(m==='prof'){ S.selPoints.clear(); S.selLines.clear(); }   // the surface selection travels between modules 1 and 3
-  $('#welcome').style.display=(!M&&m!=='mat')?'flex':'none'; $('#cancel').style.display=M?'':'none';
+  $('#welcome').style.display=(!M&&m!=='mat'&&m!=='med')?'flex':'none'; $('#cancel').style.display=M?'':'none';
   updateToolHint(); S.checks=validate(); renderSide(); renderInspector(); refreshStatus(); updateUndoBtns();
   if(M&&m!=='mat'){ resize(); rebuild(); }
 }
@@ -2650,6 +2776,8 @@ $('#toMat').onclick=()=>setModule('mat');
 $('#load').onclick=()=>{ S.pending=Object.assign({},S.sources); updateSlots(); $('#cancel').style.display=M?'':'none'; $('#welcome').style.display='flex'; };
 $('#filesIn').onchange=e=>{ loadFiles([...e.target.files]); e.target.value=''; };
 $('#matIn').onchange=e=>{ if(e.target.files[0]) onMatFile(e.target.files[0]); e.target.value=''; };
+$('#medIn').onchange=e=>{ if(e.target.files[0]){ setModule('med'); medOpenMed(e.target.files[0]); } e.target.value=''; };
+$('#medGeoIn').onchange=e=>{ if(e.target.files[0]){ setModule('med'); medConvertGeo(e.target.files[0]); } e.target.value=''; };
 addEventListener('dragover',e=>{e.preventDefault();$('#drop').style.display='flex';});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#drop').style.display='none';});
 addEventListener('drop',e=>{e.preventDefault();$('#drop').style.display='none';loadFiles([...e.dataTransfer.files]);});

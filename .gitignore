@@ -1,2 +1,9 @@
 # Ignore archived downloads
 *.zip
+
+# Ignore Maya project files
+Maya-main/
+
+# Ignore Python cache and build artifacts
+__pycache__/
+*.pyc

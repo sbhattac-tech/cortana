@@ -121,11 +121,11 @@ textarea{width:100%;min-height:54px;resize:vertical;font-family:ui-monospace,Con
 #files .f.dirty{border-color:var(--ed);color:var(--tx)}
 #toast{color:var(--acc);font-size:12px;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #work{flex:1;display:flex;min-height:0;position:relative}
-.m-geo,.m-prof,.m-mat,.m-3d{display:none!important}
-body.mod-geo .m-geo,body.mod-prof .m-prof,body.mod-mat .m-mat{display:flex!important}
+.m-geo,.m-prof,.m-mat,.m-3d,.m-med{display:none!important}
+body.mod-geo .m-geo,body.mod-prof .m-prof,body.mod-mat .m-mat,body.mod-med .m-med{display:flex!important}
 body.mod-geo .m-3d,body.mod-prof .m-3d{display:flex!important}
 #main.m-3d{display:block!important}
-body.mod-mat #side,body.mod-mat #main,body.mod-mat #info{display:none}
+body.mod-mat #side,body.mod-mat #main,body.mod-mat #info,body.mod-med #side,body.mod-med #main,body.mod-med #info{display:none}
 #info .empty{color:var(--mut);font-size:12.5px;line-height:1.55}
 #info .empty b{color:var(--tx)}
 .badge{display:inline-block;padding:0 6px;border-radius:9px;font-size:11px;background:var(--line);color:var(--tx)}
@@ -161,5 +161,26 @@ table.mt td.use{color:var(--mut);max-width:240px;overflow:hidden;text-overflow:e
 #info .lay{grid-template-columns:22px 1fr 64px auto}
 #top>*{flex:none;white-space:nowrap}
 #modules button{white-space:nowrap}
-#top #toast{flex:1 1 0;min-width:0}
-#files{margin-left:0;flex:none}
+
+/* ================================================================ module 4: MED Mesh */
+.m-med{display:none!important}
+body.mod-med .m-med{display:flex!important}
+body.mod-med #side,body.mod-med #main,body.mod-med #info{display:none}
+#medPage{display:none;flex:1;min-width:0}
+body.mod-med #medPage{display:flex}
+.med-layout{display:grid;grid-template-columns:260px 1fr;width:100%;min-height:0}
+.med-sidebar{padding:14px;border-right:1px solid var(--line);background:var(--panel);overflow:auto}
+.med-sidebar h2{margin:0 0 4px;font-size:17px}
+.med-sidebar .sub{color:var(--mut);font-size:12px;margin-bottom:12px}
+.med-sidebar .field{margin:10px 0}
+.med-sidebar .field label{display:block;color:var(--mut);font-size:11.5px;margin-bottom:5px}
+.med-sidebar input.t{width:100%;box-sizing:border-box}
+.med-main{position:relative;min-width:0;min-height:0;background:#10141b}
+#medCanvas{width:100%;height:100%;display:block;cursor:grab}
+#medCanvas:active{cursor:grabbing}
+.med-toolbar{position:absolute;left:12px;top:12px;display:flex;gap:7px}
+.med-stats{position:absolute;right:12px;top:12px;background:#171d27cc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;color:var(--mut)}
+.med-legend{position:absolute;left:12px;bottom:12px;max-width:240px;background:#171d27cc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px}
+.med-legend div{display:flex;justify-content:space-between;gap:12px;margin:3px 0}
+.med-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.med-status{margin-top:10px;color:var(--mut);font-size:12px;line-height:1.5}

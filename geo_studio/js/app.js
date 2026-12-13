@@ -72,7 +72,9 @@ function updateSlots(){
 }
 async function loadFiles(files){
   const shown=$('#welcome').style.display!=='none', got=[];
-  for(const f of files){ const t=(await f.text()).replace(/\r/g,'');
+  for(const f of files){
+    if(/\.med$/i.test(f.name)){ setModule('med'); medOpenMed(f); continue; }
+    const t=(await f.text()).replace(/\r/g,'');
     if(/\.geo$/i.test(f.name)) got.push({k:'geo',t,n:f.name}); else if(/<materiaux/.test(t)) got.push({k:'mat',t,n:f.name}); else if(/<familles/.test(t)) got.push({k:'fam',t,n:f.name});
     else alert(f.name+': not recognised (expected .geo, famille.xml or materiau.xml)'); }
   if(!got.length) return;
@@ -196,6 +198,7 @@ function updateUndoBtns(){ $('#undo').disabled=!S.undo.length; $('#redo').disabl
 
 // ---------------------------------------------------------------- sidebar + inspector dispatch
 function renderSide(){
+  if(S.module==='med'){ renderMedPage(); return; }
   if(S.module==='mat'){ renderMatPage(); return; }
   if(!M) return;
   const geo=edit(), tabs=geo?GEO_TABS:PROF_TABS, scope=geo?'geo':'prof'; if(!tabs.some(t=>t[0]===S.tab)) S.tab=tabs[0][0];
@@ -210,17 +213,17 @@ function renderSide(){
   const nProf=D.geo.groups.length, un=[...M.surfaces.values()].filter(s=>!s.empty&&!s.groups.length).length;
   $('#stats').textContent=geo?`${M.surfaces.size} surf · ${D.geo.L.size} lines · ${D.geo.P.size} pts`:`${nProf} profiles · ${un} surf. without`;
 }
-function renderInspector(){ if(!M||S.module==='mat') return; if(edit()) geoInspector(); else profInspector(); }
+function renderInspector(){ if(S.module==='med'||!M||S.module==='mat') return; if(edit()) geoInspector(); else profInspector(); }
 
 // ---------------------------------------------------------------- module switch
 function setModule(m){
   if(S.module!==m) S.tabOf[S.module]=S.tab;
   S.module=m; S.tab=S.tabOf[m]||S.tab;
-  document.body.classList.remove('mod-geo','mod-mat','mod-prof'); document.body.classList.add('mod-'+m);
+  document.body.classList.remove('mod-geo','mod-mat','mod-prof','mod-med'); document.body.classList.add('mod-'+m);
   for(const b of document.querySelectorAll('#modules button')) b.classList.toggle('on',b.dataset.m===m);
   S.tool=null; S.toolA=null; S.hoverPoint=S.hoverLine=null; S.propNew=false; S.checkSet=null;
   if(m==='prof'){ S.selPoints.clear(); S.selLines.clear(); }   // the surface selection travels between modules 1 and 3
-  $('#welcome').style.display=(!M&&m!=='mat')?'flex':'none'; $('#cancel').style.display=M?'':'none';
+  $('#welcome').style.display=(!M&&m!=='mat'&&m!=='med')?'flex':'none'; $('#cancel').style.display=M?'':'none';
   updateToolHint(); S.checks=validate(); renderSide(); renderInspector(); refreshStatus(); updateUndoBtns();
   if(M&&m!=='mat'){ resize(); rebuild(); }
 }
@@ -245,6 +248,8 @@ $('#toMat').onclick=()=>setModule('mat');
 $('#load').onclick=()=>{ S.pending=Object.assign({},S.sources); updateSlots(); $('#cancel').style.display=M?'':'none'; $('#welcome').style.display='flex'; };
 $('#filesIn').onchange=e=>{ loadFiles([...e.target.files]); e.target.value=''; };
 $('#matIn').onchange=e=>{ if(e.target.files[0]) onMatFile(e.target.files[0]); e.target.value=''; };
+$('#medIn').onchange=e=>{ if(e.target.files[0]){ setModule('med'); medOpenMed(e.target.files[0]); } e.target.value=''; };
+$('#medGeoIn').onchange=e=>{ if(e.target.files[0]){ setModule('med'); medConvertGeo(e.target.files[0]); } e.target.value=''; };
 addEventListener('dragover',e=>{e.preventDefault();$('#drop').style.display='flex';});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#drop').style.display='none';});
 addEventListener('drop',e=>{e.preventDefault();$('#drop').style.display='none';loadFiles([...e.dataTransfer.files]);});

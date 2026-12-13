@@ -11,6 +11,7 @@
     <button data-m="geo" class="on" title="Edit and modify the geometry: points, lines, surfaces, volumes (.geo)"><span class="n">1</span>GEO Editor</button>
     <button data-m="mat" title="Create a new or edit the provided materiau.xml"><span class="n">2</span>Material Listing</button>
     <button data-m="prof" title="Click surfaces in 3D and give them a profile: writes famille.xml AND the Physical Surfaces of the .geo"><span class="n">3</span>Surface Profiles</button>
+    <button data-m="med" title="Convert .geo to .med and visualize the generated MED mesh"><span class="n">4</span>MED Mesh</button>
   </nav>
   <span class="grp" style="background:none;border:0;padding:0"><button class="b" id="undo" title="Ctrl+Z">↶</button><button class="b" id="redo" title="Ctrl+Y">↷</button></span>
   <span id="toast"></span>
@@ -63,7 +64,10 @@
   <!-- ========================================================== module 2: Material Listing -->
   <div id="matPage" class="m-mat"></div>
 
-  <div id="drop">Drop .geo / famille.xml / materiau.xml</div>
+  <!-- ========================================================== module 4: MED conversion and visualization -->
+  <div id="medPage"></div>
+
+  <div id="drop">Drop .geo / .med / famille.xml / materiau.xml</div>
   <div class="overlay" id="welcome"><div class="card">
     <h2>GEO Studio</h2>
     <p>Three modules on one project: <b>1 GEO Editor</b> (the .geo geometry), <b>2 Material Listing</b> (materiau.xml) and <b>3 Surface Profiles</b> (famille.xml + the Physical Surfaces of the .geo). Load your files (the .geo is required for modules 1 and 3) or start a new project. Everything stays in your browser.</p>
@@ -77,6 +81,8 @@
 </div>
 <input type="file" id="filesIn" multiple accept=".geo,.xml" hidden>
 <input type="file" id="matIn" accept=".xml" hidden>
+<input type="file" id="medIn" accept=".med" hidden>
+<input type="file" id="medGeoIn" accept=".geo" hidden>
 
 <!-- core (no module UI) -->
 <script src="js/example-data.js"></script>
@@ -96,6 +102,7 @@
 <script src="js/geo/editor.js"></script>
 <script src="js/materials/page.js"></script>
 <script src="js/profiles/editor.js"></script>
+<script src="js/med/med.js"></script>
 <!-- shell: module switching, loading, export, wiring -->
 <script src="js/app.js"></script>
 </body></html>
