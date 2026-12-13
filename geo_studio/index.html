@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GEO Studio — geometry · materials · surface profiles</title>
+<link rel="stylesheet" href="css/app.css">
+</head><body class="mod-geo">
+
+<!-- ============================================================ top bar: the three modules -->
+<div id="top">
+  <span class="brand">GEO Studio</span>
+  <nav id="modules">
+    <button data-m="geo" class="on" title="Edit and modify the geometry: points, lines, surfaces, volumes (.geo)"><span class="n">1</span>GEO Editor</button>
+    <button data-m="mat" title="Create a new or edit the provided materiau.xml"><span class="n">2</span>Material Listing</button>
+    <button data-m="prof" title="Click surfaces in 3D and give them a profile: writes famille.xml AND the Physical Surfaces of the .geo"><span class="n">3</span>Surface Profiles</button>
+  </nav>
+  <span class="grp" style="background:none;border:0;padding:0"><button class="b" id="undo" title="Ctrl+Z">↶</button><button class="b" id="redo" title="Ctrl+Y">↷</button></span>
+  <span id="toast"></span>
+  <span id="files"></span>
+  <span id="status" class="num"></span>
+  <button class="b" id="load">Open / New…</button>
+  <button class="b pri" id="export">Export…</button>
+</div>
+
+<div id="work">
+  <!-- ========================================================== left sidebar (modules 1 and 3) -->
+  <div id="side">
+    <h1><span id="sideTitle">GEO</span><small id="stats"></small></h1>
+    <div id="tabs"></div>
+    <div id="list"></div>
+    <div id="sidefoot"></div>
+  </div>
+
+  <!-- ========================================================== 3D view (modules 1 and 3) -->
+  <div id="main">
+    <canvas id="gl"></canvas>
+    <div id="bar">
+      <!-- module 1: GEO Editor -->
+      <div class="grp m-geo"><label>Pick</label><span class="seg" id="filt"><button class="b on" data-f="surface">Surface</button><button class="b" data-f="line">Line</button><button class="b" data-f="point">Point</button></span></div>
+      <div class="grp m-geo"><button class="b" id="tPoint" title="Click on the model to place a point">＋ Point</button><button class="b" id="tLine" title="Click two points">＋ Line</button></div>
+      <div class="grp m-geo"><label title="When a point edit would make a surface non-planar, the surface is split at that point into planar pieces"><input type="checkbox" id="keepPlanar" checked> keep planar</label><label title="Reject any edit that makes lines, surfaces or volumes intersect or touch where they should not"><input type="checkbox" id="blockInter" checked> block intersections</label></div>
+      <!-- module 3: Surface Profiles -->
+      <div class="grp m-prof"><label>Color by</label>
+        <select id="mode"><option value="fam">Profile</option><option value="classe">Classe</option><option value="albedo">Albedo</option><option value="emissivite">Emissivité</option><option value="thick">Total thickness</option><option value="R">Thermal resistance</option></select></div>
+      <div class="grp m-prof"><label title="Click = select · Ctrl/Shift-click = add · Alt-click = select the whole flat patch (connected coplanar surfaces)">Click: select · Ctrl add · Alt patch</label></div>
+      <!-- shared -->
+      <div class="grp"><label><input type="checkbox" id="edges" checked> edges</label><label><input type="checkbox" id="grid" checked> grid</label></div>
+      <div class="grp"><label>Cut Z</label><input type="range" id="clip" min="0" max="1000" value="1000"><span id="clipv" class="num"></span></div>
+      <div class="grp"><button class="b" data-v="iso">Iso</button><button class="b" data-v="top">Top</button><button class="b" data-v="fit">Fit</button><button class="b" data-v="origin" title="Jump to the coordinate origin 0, 0, 0">Origin</button></div>
+    </div>
+    <div id="toolhint"></div>
+    <div id="legend"></div>
+    <div id="help"></div>
+    <canvas id="gizmo" width="112" height="112"></canvas>
+    <div id="gridinfo"></div>
+    <div class="axlab" id="axO" style="color:#e4e8ee;font-weight:600">0, 0, 0</div><div class="axlab" id="axX" style="color:#ff5555">X</div><div class="axlab" id="axY" style="color:#5fd35f">Y</div><div class="axlab" id="axZ" style="color:#5b8cff">Z</div>
+    <div id="tip"></div>
+    <div id="hud"></div>
+    <div id="banner"></div>
+  </div>
+
+  <!-- ========================================================== right inspector (modules 1 and 3) -->
+  <div id="info"></div>
+
+  <!-- ========================================================== module 2: Material Listing -->
+  <div id="matPage" class="m-mat"></div>
+
+  <div id="drop">Drop .geo / famille.xml / materiau.xml</div>
+  <div class="overlay" id="welcome"><div class="card">
+    <h2>GEO Studio</h2>
+    <p>Three modules on one project: <b>1 GEO Editor</b> (the .geo geometry), <b>2 Material Listing</b> (materiau.xml) and <b>3 Surface Profiles</b> (famille.xml + the Physical Surfaces of the .geo). Load your files (the .geo is required for modules 1 and 3) or start a new project. Everything stays in your browser.</p>
+    <div class="slot" data-k="geo"><b>.geo file</b><span></span></div>
+    <div class="slot" data-k="fam"><b>famille.xml</b><span></span></div>
+    <div class="slot" data-k="mat"><b>materiau.xml</b><span></span></div>
+    <div class="acts"><button class="b pri" id="newp">＋ New project</button><button class="b" id="go" disabled>Open files</button><button class="b" id="ex">Load PDS example</button><button class="b" id="cancel" style="margin-left:auto;display:none">Back</button></div>
+    <div class="acts"><button class="linkbtn" id="toMat">…or go straight to the Material Listing (no geometry needed)</button></div>
+  </div></div>
+  <div class="overlay modal" id="exportDlg" style="display:none"><div class="card" id="exportCard"></div></div>
+</div>
+<input type="file" id="filesIn" multiple accept=".geo,.xml" hidden>
+<input type="file" id="matIn" accept=".xml" hidden>
+
+<!-- core (no module UI) -->
+<script src="js/example-data.js"></script>
+<script src="js/core/util.js"></script>
+<script src="js/core/formats.js"></script>
+<script src="js/core/geometry.js"></script>
+<script src="js/core/state.js"></script>
+<script src="js/core/validate.js"></script>
+<!-- operations of each module (pure document edits, one undo step each) -->
+<script src="js/geo/ops.js"></script>
+<script src="js/geo/intersections.js"></script>
+<script src="js/materials/ops.js"></script>
+<script src="js/profiles/ops.js"></script>
+<!-- 3D viewer (shared by modules 1 and 3) -->
+<script src="js/core/viewer.js"></script>
+<!-- module UIs -->
+<script src="js/geo/editor.js"></script>
+<script src="js/materials/page.js"></script>
+<script src="js/profiles/editor.js"></script>
+<!-- shell: module switching, loading, export, wiring -->
+<script src="js/app.js"></script>
+</body></html>

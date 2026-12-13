@@ -1,0 +1,94 @@
+<?xml version="1.0"?>
+
+<!--
+conductivite = Thermal Conductivity - W/m.K <watt/metre*kelvin> (J/s*m*K <joule/second*metre*kelvin>)
+capacite_thermique = Specific Heat Capacity - J/kg*K <joule/kilogram*kelvin>
+masse_volumique = Density - kg/m3 <kilogram/cubic_metre>
+-->
+
+<materiaux>
+
+  <materiau>
+    <nom>earth</nom>
+    <conductivite>0.50</conductivite>
+    <capacite_thermique>1961.0</capacite_thermique>
+    <masse_volumique>2050.0</masse_volumique>
+  </materiau>
+
+  <materiau>
+    <nom>concrete</nom>
+    <conductivite>1.51</conductivite>
+    <capacite_thermique>879.2</capacite_thermique>
+    <masse_volumique>2400.0</masse_volumique>
+  </materiau>
+
+  <materiau>
+    <nom>asphalt</nom>
+    <conductivite>0.75</conductivite>
+    <capacite_thermique>822.0</capacite_thermique>
+    <masse_volumique>2360.0</masse_volumique>
+  </materiau>
+
+  <materiau>
+    <nom>brick</nom>
+    <conductivite>0.83</conductivite>
+    <capacite_thermique>570.8</capacite_thermique>
+    <masse_volumique>2400.0</masse_volumique>
+  </materiau>
+  
+  <materiau>
+    <nom>stone</nom>
+    <conductivite>2.19</conductivite>
+    <capacite_thermique>803.6</capacite_thermique>
+    <masse_volumique>2800.0</masse_volumique>
+  </materiau>
+
+  <materiau>
+    <nom>water</nom>
+    <conductivite>0.57</conductivite>
+    <capacite_thermique>4192.6</capacite_thermique>
+    <masse_volumique>997.0</masse_volumique>
+  </materiau>
+
+  <materiau>
+    <nom>insulation</nom>
+    <conductivite>0.03</conductivite>
+    <capacite_thermique>888.89</capacite_thermique>
+    <masse_volumique>22.5</masse_volumique>
+  </materiau>
+
+ <materiau>
+    <nom>terracottatiles</nom>
+    <conductivite>1</conductivite>
+    <capacite_thermique>630</capacite_thermique>
+    <masse_volumique>1762</masse_volumique>
+  </materiau>
+
+  <materiau>
+    <nom>wood</nom>
+    <conductivite>0.19</conductivite>
+    <capacite_thermique>2814</capacite_thermique>
+    <masse_volumique>540</masse_volumique>
+  </materiau>
+
+  <materiau>
+    <nom>glass</nom>
+    <conductivite>0.740</conductivite>
+    <capacite_thermique>638.462</capacite_thermique>
+    <masse_volumique>2600.0</masse_volumique>
+  </materiau>
+
+  <materiau>
+    <nom>resinstone</nom>
+    <conductivite>1.3</conductivite>
+    <capacite_thermique>900</capacite_thermique>
+    <masse_volumique>2000</masse_volumique>
+  </materiau>
+
+  <materiau>
+    <nom>permeableconcrete</nom>
+    <conductivite>0.7</conductivite>
+    <capacite_thermique>800</capacite_thermique>
+    <masse_volumique>2000</masse_volumique>
+  </materiau>
+</materiaux>
